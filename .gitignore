@@ -1,0 +1,19 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.vscode/
+
+# Large datasets
+dataset/
+
+# Trained model files
+
+*.joblib
+
+# Generated outputs
+outputs/
