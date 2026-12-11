@@ -3,8 +3,7 @@ from api import models
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
-from fastapi import status
-from datetime import timedelta
+
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jwt.exceptions import InvalidTokenError
 
@@ -221,10 +220,6 @@ def login_user(
 
 
 # Get Current Logged-in User
-
-from jwt.exceptions import InvalidTokenError
-
-
 
 @app.get("/users/me", response_model=schemas.UserResponse)
 def get_current_user(

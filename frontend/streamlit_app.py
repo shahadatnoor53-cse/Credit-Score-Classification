@@ -1,8 +1,7 @@
-
 import requests
 import pandas as pd
 import streamlit as st
-
+import os
 
 # =====================================================
 # 1. PAGE CONFIGURATION
@@ -15,19 +14,20 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-
 # =====================================================
 # 2. API CONFIGURATION
 # =====================================================
 
-API_BASE_URL = "http://127.0.0.1:8000"
+API_BASE_URL = os.getenv(
+    "API_BASE_URL",
+    "http://127.0.0.1:8000"
+).rstrip("/")
 
 LOGIN_URL = f"{API_BASE_URL}/login"
 SIGNUP_URL = f"{API_BASE_URL}/signup"
 PROFILE_URL = f"{API_BASE_URL}/users/me"
 PREDICT_URL = f"{API_BASE_URL}/predict"
 HISTORY_URL = f"{API_BASE_URL}/prediction-history"
-
 
 # =====================================================
 # 3. SESSION STATE
