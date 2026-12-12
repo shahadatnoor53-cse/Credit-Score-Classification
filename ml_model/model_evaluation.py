@@ -3,7 +3,7 @@
 # CREDIT SCORE CLASSIFICATION
 # MODEL EVALUATION
 # =====================================================
-
+import gc
 import pandas as pd
 import numpy as np
 import joblib

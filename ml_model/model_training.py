@@ -3,7 +3,7 @@
 # CREDIT SCORE CLASSIFICATION
 # MACHINE LEARNING MODEL TRAINING
 # =====================================================
-
+import gc
 import pandas as pd
 import numpy as np
 import joblib
@@ -274,8 +274,8 @@ print("Preprocessing Pipeline Created!")
 # STEP 8: DEFINE MACHINE LEARNING MODELS
 # =====================================================
 
-print("\n[STEP 5] Initializing Models...")
 
+print("\n[STEP 5] Initializing Models...")
 
 models = {
 
@@ -286,29 +286,35 @@ models = {
     ),
 
     "Decision Tree": DecisionTreeClassifier(
-        max_depth=20,
+        max_depth=12,
+        min_samples_split=10,
+        min_samples_leaf=10,
+        max_leaf_nodes=300,
         class_weight="balanced",
         random_state=42
     ),
 
     "Random Forest": RandomForestClassifier(
-        n_estimators=200,
-        max_depth=25,
-        min_samples_leaf=2,
+        n_estimators=50,
+        max_depth=12,
+        min_samples_split=10,
+        min_samples_leaf=10,
+        max_leaf_nodes=300,
         class_weight="balanced",
         random_state=42,
-        n_jobs=-1
+        n_jobs=1
     ),
 
-    # New Balanced Random Forest
     "Balanced Random Forest": BalancedRandomForestClassifier(
-        n_estimators=200,
-        max_depth=25,
-        min_samples_leaf=2,
+        n_estimators=30,
+        max_depth=12,
+        min_samples_split=10,
+        min_samples_leaf=10,
+        max_leaf_nodes=300,
         sampling_strategy="all",
         replacement=True,
         random_state=42,
-        n_jobs=-1
+        n_jobs=1
     ),
 
     "Linear SVM": LinearSVC(
@@ -320,8 +326,8 @@ models = {
 
 }
 
-
 print("Total Models:", len(models))
+
 
 
 # =====================================================
@@ -437,16 +443,24 @@ for name, classifier in models.items():
     })
 
     # Select best model using Macro F1
-
     if f1 > best_score:
 
         best_score = f1
-
         best_model = pipeline
-
         best_model_name = name
 
+    # Release temporary prediction data
+    del predictions
 
+    # Release non-best model pipelines
+    if name != best_model_name:
+        del pipeline
+
+    import gc
+    gc.collect()
+
+
+   
 # =====================================================
 # STEP 10: MODEL COMPARISON
 # =====================================================
@@ -468,21 +482,53 @@ print(
     results_df.to_string(index=False)
 )
 
-
 # =====================================================
-# STEP 11: SAVE BEST MODEL
+# STEP 11: SAVE BEST MODEL CANDIDATE
 # =====================================================
 
-print("\n[STEP 7] Saving Best Model...")
+
+print("\n[STEP 11] Saving Best Model Candidate...")
 
 model_path = (
-    MODEL_DIR / "credit_score_model.pkl"
+    MODEL_DIR / "credit_score_model_final_candidate.pkl"
 )
 
 joblib.dump(
     best_model,
-    model_path
+    model_path,
+    compress=3
 )
+
+results_path = (
+    MODEL_DIR / "model_comparison_final_candidate.csv"
+)
+
+results_df.to_csv(
+    results_path,
+    index=False
+)
+
+print("Candidate Model Saved:", model_path)
+print("Candidate Comparison Saved:", results_path)
+
+
+# Save comparison report
+
+results_path = (
+    MODEL_DIR / "model_comparison_candidate.csv"
+)
+
+results_df.to_csv(
+    results_path,
+    index=False
+)
+
+print("Candidate Model Saved:", model_path)
+print("Candidate Comparison Saved:", results_path)
+
+
+
+
 
 # Save comparison report
 
